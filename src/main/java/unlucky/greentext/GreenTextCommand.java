@@ -1,9 +1,10 @@
 package unlucky.greentext;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -20,9 +21,9 @@ public final class GreenTextCommand {
 					return 1;
 				})
 				.then(Commands.literal("preview")
-						.then(Commands.argument("message", StringArgumentType.greedyString())
+						.then(Commands.argument("message", StringArgument.greedyString())
 								.executes(ctx -> {
-									Component line = Component.literal(StringArgumentType.getString(ctx, "message"));
+									Component line = Component.literal(StringArgument.getString(ctx, "message"));
 									// Same decorator instance chat runs through, so what you see here
 									// is exactly what players would see.
 									Component decorated = UnluckyGreenText.DECORATOR.decorate(null, line);
@@ -30,7 +31,7 @@ public final class GreenTextCommand {
 									return 1;
 								})))
 				.then(Commands.literal("reload")
-						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(ctx -> {
 							UnluckyGreenText.CONFIG = GreenTextConfig.load();
 							ctx.getSource().sendSuccess(
@@ -38,7 +39,7 @@ public final class GreenTextCommand {
 							return 1;
 						}))
 				.then(Commands.literal("toggle")
-						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+						.requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
 						.executes(ctx -> {
 							GreenTextConfig config = UnluckyGreenText.CONFIG;
 							config.enabled = !config.enabled;
